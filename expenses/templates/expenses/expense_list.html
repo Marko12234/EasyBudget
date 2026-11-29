@@ -17,7 +17,7 @@
 
 <table>
   <thead>
-    <tr><th>Datum</th><th>Kategorie</th><th>Beschreibung</th><th>Betrag</th></tr>
+    <tr><th>Datum</th><th>Kategorie</th><th>Beschreibung</th><th>Betrag</th><th></th></tr>
   </thead>
   <tbody>
     {% for expense in expenses %}
@@ -26,9 +26,17 @@
         <td>{{ expense.category }}</td>
         <td>{{ expense.description }}</td>
         <td>{{ expense.amount }} CHF</td>
+        <td>
+          <a href="{% url 'expense_edit' expense.pk %}">Bearbeiten</a>
+          <form method="post" action="{% url 'expense_delete' expense.pk %}" style="display:inline"
+                onsubmit="return confirm('Diese Ausgabe wirklich löschen?');">
+            {% csrf_token %}
+            <button type="submit">Löschen</button>
+          </form>
+        </td>
       </tr>
     {% empty %}
-      <tr><td colspan="4">In diesem Monat keine Ausgaben.</td></tr>
+      <tr><td colspan="5">In diesem Monat keine Ausgaben.</td></tr>
     {% endfor %}
   </tbody>
 </table>

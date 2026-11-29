@@ -1,8 +1,8 @@
 <!Doctype html>
 {% extends "base.html" %}
-{% block title %}Ausgabe erfassen{% endblock %}
+{% block title %}{% if expense %}Ausgabe bearbeiten{% else %}Ausgabe erfassen{% endif %}{% endblock %}
 {% block content %}
-<h1>Ausgabe erfassen</h1>
+<h1>{% if expense %}Ausgabe bearbeiten{% else %}Ausgabe erfassen{% endif %}</h1>
 <form method="post">
   {% csrf_token %}
   {{ form.as_p }}

@@ -18,7 +18,7 @@ from django.shortcuts import redirect, render
 from django.utils import timezone
 
 from .forms import BudgetForm, CategoryForm, ExpenseForm
-from .models import Category
+from .models import Category, Expense
 
 DEFAULT_CATEGORIES = ["Essen", "Wohnen", "Transport", "Freizeit", "Sonstiges"]
 
@@ -182,3 +182,28 @@ def category_delete(request, pk):
             f'"{category.name}" hat noch Ausgaben und kann nicht gelöscht werden.',
         )
     return redirect("category_list")
+
+@login_required
+def expense_edit(request, pk):
+    expense = get_object_or_404(Expense, pk=pk, user=request.user)
+
+    if request.method == "POST":
+        form = ExpenseForm(request.POST, instance=expense, user=request.user)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Ausgabe gespeichert.")
+            return redirect("expense_list_month", expense.date.year, expense.date.month)
+    else:
+        form = ExpenseForm(instance=expense, user=request.user)
+
+    return render(request, "expenses/expense_form.html", {"form": form, "expense": expense})
+
+
+@login_required
+@require_POST
+def expense_delete(request, pk):
+    expense = get_object_or_404(Expense, pk=pk, user=request.user)
+    year, month = expense.date.year, expense.date.month
+    expense.delete()
+    messages.success(request, "Ausgabe gelöscht.")
+    return redirect("expense_list_month", year, month)
