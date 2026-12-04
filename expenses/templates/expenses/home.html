@@ -24,4 +24,33 @@
   <p>Bisher ausgegeben: {{ total }} CHF</p>
   <p><a href="{% url 'budget_edit' %}">Budget festlegen</a></p>
 {% endif %}
+{% if chart_values %}
+  <h2>Ausgaben nach Kategorie</h2>
+  <div style="max-width: 400px;">
+    <canvas id="categoryChart"></canvas>
+  </div>
+  {{ chart_labels|json_script:"chart-labels" }}
+  {{ chart_values|json_script:"chart-values" }}
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if chart_values %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script>
+  const labels = JSON.parse(document.getElementById("chart-labels").textContent);
+  const values = JSON.parse(document.getElementById("chart-values").textContent);
+
+  new Chart(document.getElementById("categoryChart"), {
+    type: "doughnut",
+    data: {
+      labels: labels,
+      datasets: [{ data: values }],
+    },
+    options: {
+      plugins: { legend: { position: "bottom" } },
+    },
+  });
+</script>
+{% endif %}
 {% endblock %}

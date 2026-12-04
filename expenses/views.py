@@ -54,6 +54,15 @@ def home(request):
         else:
             status = "ok"
 
+    by_category = (
+        month_expenses(request.user, today.year, today.month)
+        .values("category__name")
+        .annotate(total=Sum("amount"))
+        .order_by("-total")
+    )
+    chart_labels = [row["category__name"] for row in by_category]
+    chart_values = [float(row["total"]) for row in by_category]
+        
     context = {
         "today": today,
         "budget": budget,
@@ -62,6 +71,8 @@ def home(request):
         "bar_width": bar_width,
         "status": status,
         "remaining": remaining,
+        "chart_labels": chart_labels,
+        "chart_values": chart_values,
     }
     return render(request, "expenses/home.html", context)
 

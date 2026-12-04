@@ -137,3 +137,15 @@ def test_duplicate_budget_for_same_month_is_rejected(alice):
 
     with pytest.raises(IntegrityError):
         Budget.objects.create(user=alice, year=2026, month=11, amount=Decimal("200.00"))
+
+
+def test_chart_data_only_contains_own_expenses(client, alice, bob):
+    make_expense(alice, "30.00", "Essen")
+    make_expense(alice, "20.00", "Freizeit")
+    make_expense(bob, "999.00", "Fremd")
+    client.force_login(alice)
+
+    response = client.get(reverse("home"))
+
+    assert response.context["chart_labels"] == ["Essen", "Freizeit"]
+    assert response.context["chart_values"] == [30.0, 20.0]
